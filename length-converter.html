@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>长度单位换算</title>
+  <style>
+    :root { --ink:#17212b; --muted:#62707f; --line:#d8dee6; --blue:#0877c9; --surface:#f6f8fb; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-width:320px; color:var(--ink); background:var(--surface); font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif; }
+    main { width:min(760px,calc(100% - 32px)); margin:0 auto; padding:48px 0; }
+    .top { display:flex; align-items:center; gap:16px; margin-bottom:24px; }
+    .back { color:var(--blue); text-decoration:none; font-size:14px; }
+    h1 { margin:0; font-size:28px; }
+    .panel { padding:24px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+    .input-row { display:grid; grid-template-columns:minmax(0,1fr) 120px; gap:10px; }
+    input, select { height:42px; min-width:0; padding:0 11px; border:1px solid #bac5d1; border-radius:4px; color:var(--ink); background:#fff; font:inherit; }
+    input:focus, select:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgb(8 119 201 / 13%); outline:none; }
+    .results { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:18px; }
+    .result { padding:14px; border:1px solid #e1e6ec; border-radius:5px; }
+    .result span { color:var(--muted); font-size:13px; }
+    .result strong { display:block; margin-top:8px; font-family:Consolas,"Cascadia Mono",monospace; font-size:20px; }
+    .note { margin:18px 0 0; color:var(--muted); font-size:13px; line-height:1.6; }
+    @media (max-width:520px) { main { padding:28px 0; } .input-row, .results { grid-template-columns:1fr; } h1 { font-size:24px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="top"><a class="back" href="index.html">← 工具首页</a><h1>长度单位换算</h1></div>
+    <section class="panel">
+      <div class="input-row">
+        <input id="value" type="number" value="1" step="any" aria-label="长度数值">
+        <select id="unit" aria-label="长度单位">
+          <option value="cm">cm</option>
+          <option value="mm">mm</option>
+          <option value="mil">mil</option>
+          <option value="inch">inch</option>
+        </select>
+      </div>
+      <div class="results">
+        <div class="result"><span>cm</span><strong id="cm">--</strong></div>
+        <div class="result"><span>mm</span><strong id="mm">--</strong></div>
+        <div class="result"><span>mil</span><strong id="mil">--</strong></div>
+        <div class="result"><span>inch</span><strong id="inch">--</strong></div>
+      </div>
+      <p class="note">换算关系：1 inch = 25.4 mm，1 mil = 0.001 inch。</p>
+    </section>
+  </main>
+  <script>
+    const value = document.getElementById("value");
+    const unit = document.getElementById("unit");
+    const output = { cm: document.getElementById("cm"), mm: document.getElementById("mm"), mil: document.getElementById("mil"), inch: document.getElementById("inch") };
+    const unitToMm = { cm: 10, mm: 1, mil: 0.0254, inch: 25.4 };
+    function format(number) { return Number.isFinite(number) ? Number(number.toPrecision(8)).toString() : "--"; }
+    function update() {
+      const millimeters = Number(value.value) * unitToMm[unit.value];
+      output.cm.textContent = format(millimeters / 10);
+      output.mm.textContent = format(millimeters);
+      output.mil.textContent = format(millimeters / 0.0254);
+      output.inch.textContent = format(millimeters / 25.4);
+    }
+    value.addEventListener("input", update);
+    unit.addEventListener("change", update);
+    update();
+  </script>
+</body>
+</html>

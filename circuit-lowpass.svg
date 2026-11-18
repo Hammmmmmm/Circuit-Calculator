@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 390" role="img" aria-label="Vin 经 R1 与 R2 分压，Vo 节点通过 C 接地">
+  <rect width="260" height="390" fill="white"/>
+  <g fill="none" stroke="#101820" stroke-linecap="square" stroke-width="8">
+    <path d="M25 35H115V72"/>
+    <path d="M115 72V92M80 92H150V194H80Z M115 194V222"/>
+    <path d="M115 222V244M80 244H150V336H80Z M115 336V357"/>
+    <path d="M115 357L80 357L115 382L150 357H115"/>
+    <path d="M115 222H210V292M178 292H242M178 310H242M210 310V357"/>
+    <path d="M210 357L175 357L210 382L245 357H210"/>
+  </g>
+  <g fill="#101820">
+    <circle cx="115" cy="222" r="9"/>
+  </g>
+  <g fill="#101820" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="29">
+    <text x="7" y="26">Vin</text>
+    <text x="22" y="150">R1</text>
+    <text x="22" y="302">R2</text>
+    <text x="221" y="235">Vo</text>
+    <text x="228" y="310">C</text>
+  </g>
+</svg>
