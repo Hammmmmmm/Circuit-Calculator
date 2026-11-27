@@ -12,11 +12,11 @@
     h1 { margin:0; font-size:32px; }
     header p { margin:10px 0 34px; color:var(--muted); line-height:1.6; }
     .tools { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
-    a { display:block; padding:26px; border:1px solid var(--line); border-radius:8px; color:inherit; background:#fff; text-decoration:none; transition:border-color .15s, box-shadow .15s, transform .15s; }
-    a:hover { border-color:var(--blue); box-shadow:0 8px 24px rgb(23 33 43 / 10%); transform:translateY(-2px); }
+    .tools > a { display:block; padding:26px; border:1px solid var(--line); border-radius:8px; color:inherit; background:#fff; text-decoration:none; transition:border-color .15s, box-shadow .15s, transform .15s; }
+    .tools > a:hover { border-color:var(--blue); box-shadow:0 8px 24px rgb(23 33 43 / 10%); transform:translateY(-2px); }
     .icon { width:42px; height:42px; display:grid; place-items:center; border-radius:6px; color:#fff; background:var(--blue); font-weight:700; }
     h2 { margin:20px 0 7px; font-size:19px; }
-    a p { margin:0; color:var(--muted); font-size:14px; line-height:1.6; }
+    .tools p { margin:0; color:var(--muted); font-size:14px; line-height:1.6; }
     @media (max-width:600px) { main { padding:40px 0; } .tools { grid-template-columns:1fr; } h1 { font-size:27px; } }
   </style>
 </head>
@@ -27,15 +27,20 @@
       <p>选择需要使用的工具。</p>
     </header>
     <section class="tools">
-      <a href="rc-calculator.html">
+      <a href="capacitor-charging/index.html">
         <div class="icon">RC</div>
         <h2>RC 分压电容响应计算器</h2>
         <p>计算 Vo 瞬态响应、R1 电流与功率，并查看伯德图。</p>
       </a>
-      <a href="length-converter.html">
+      <a href="length-converter/index.html">
         <div class="icon">↔</div>
-        <h2>长度单位换算</h2>
-        <p>在 cm、mm、mil、inch 之间进行长度换算。</p>
+        <h2>长度单位换算与传输线时延</h2>
+        <p>在 cm、mm、um、mil、inch 之间换算，估算微带线和带状线的传播时延。</p>
+      </a>
+      <a href="impedance-calculator/index.html">
+        <div class="icon" aria-hidden="true">Ω</div>
+        <h2>PCB 阻抗计算工具</h2>
+        <p>估算微带线和非对称带状线的单端及差分阻抗。</p>
       </a>
     </section>
   </main>

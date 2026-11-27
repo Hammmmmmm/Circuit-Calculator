@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>长度单位换算与传输线时延</title>
+  <style>
+    :root { --ink:#17212b; --muted:#62707f; --line:#d8dee6; --blue:#0877c9; --surface:#f6f8fb; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-width:320px; color:var(--ink); background:var(--surface); font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif; }
+    main { width:min(760px,calc(100% - 32px)); margin:0 auto; padding:48px 0; }
+    .top { display:flex; align-items:center; gap:16px; margin-bottom:24px; }
+    .back { flex-shrink:0; color:var(--blue); text-decoration:none; font-size:14px; }
+    h1 { margin:0; font-size:28px; }
+    .panel { padding:24px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+    .input-row { display:grid; grid-template-columns:minmax(0,1fr) 120px; gap:10px; }
+    input, select { height:42px; min-width:0; padding:0 11px; border:1px solid #bac5d1; border-radius:4px; color:var(--ink); background:#fff; font:inherit; }
+    input:focus, select:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgb(8 119 201 / 13%); outline:none; }
+    .results { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:18px; }
+    .result { padding:14px; border:1px solid #e1e6ec; border-radius:5px; }
+    .result span { color:var(--muted); font-size:13px; }
+    .result strong { display:block; margin-top:8px; font-family:Consolas,"Cascadia Mono",monospace; font-size:20px; }
+    .note { margin:18px 0 0; color:var(--muted); font-size:13px; line-height:1.6; }
+    .delay-panel { margin-top:20px; }
+    .panel h2 { margin:0 0 18px; font-size:21px; }
+    .delay-inputs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; }
+    .structure-picker { min-width:0; margin:0 0 18px; padding:0; border:0; }
+    .structure-picker legend { margin-bottom:6px; padding:0; font-size:14px; font-weight:600; }
+    .structure-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:min(100%,248px); padding:3px; border:1px solid var(--line); border-radius:6px; background:var(--surface); }
+    .structure-option { position:relative; display:block; cursor:pointer; }
+    .structure-option input { position:absolute; width:1px; height:1px; margin:0; padding:0; opacity:0; }
+    .structure-option span { display:grid; min-height:36px; place-items:center; padding:4px 8px; border:1px solid transparent; border-radius:4px; font-size:14px; font-weight:600; }
+    .structure-option input:checked + span { border-color:var(--line); color:#075f9e; background:#fff; }
+    .structure-option input:focus-visible + span { outline:2px solid var(--blue); outline-offset:-2px; }
+    .delay-panel[data-structure="microstrip"] [data-structure-only="stripline"],
+    .delay-panel[data-structure="stripline"] [data-structure-only="microstrip"] { display:none; }
+    .microstrip-geometry { margin-top:20px; }
+    .field { display:grid; gap:6px; align-content:start; }
+    .field label { font-size:14px; font-weight:600; }
+    .distance-input { display:grid; grid-template-columns:minmax(0,1fr) minmax(66px,auto); gap:8px; }
+    .mask-settings { min-width:0; margin:18px 0 0; padding:0; border:0; }
+    .mask-settings legend { padding:0; margin-bottom:12px; }
+    .mask-toggle { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:600; }
+    .mask-toggle input { width:16px; height:16px; margin:0; accent-color:var(--blue); }
+    input:disabled, select:disabled { background:var(--surface); color:var(--muted); }
+    .field [aria-invalid="true"] { border-color:#a62c22; }
+    .delay-error { margin:8px 0 0; color:#a62c22; font-size:13px; }
+    .delay-error:empty { margin:0; }
+    .delay-models { margin:22px auto 0; max-width:440px; }
+    .cross-section { --trace-thickness:8px; position:relative; height:152px; overflow:hidden; border:1px solid #e1e6ec; border-radius:5px; color:#3c5263; background:#f6f8fb; font-size:13px; }
+    .cross-section span { position:absolute; }
+    .dielectric { inset:0; display:grid; place-items:end center; padding-bottom:17px; background:#e4f2ef; }
+    .microstrip { --substrate-top:42%; --mask-thickness:9px; }
+    .microstrip .dielectric { top:var(--substrate-top); place-items:center; padding:0; }
+    .air { top:10px; left:12px; }
+    .mask-layer { display:none; }
+    .microstrip.has-mask .mask-layer { display:block; }
+    .mask-surface, .mask-cover { background:#70b68a; }
+    .mask-surface { top:calc(var(--substrate-top) - var(--mask-thickness)); left:0; right:0; height:var(--mask-thickness); }
+    .mask-cover { top:calc(var(--substrate-top) - var(--trace-thickness) - var(--mask-thickness)); left:calc(36% - 5px); width:calc(28% + 10px); height:calc(var(--trace-thickness) + var(--mask-thickness)); border-radius:3px 3px 0 0; }
+    .trace { top:50%; left:36%; width:28%; height:var(--trace-thickness); transform:translateY(-50%); background:#b66929; }
+    .microstrip .trace { top:var(--substrate-top); transform:translateY(-100%); }
+    .ground { inset:auto 0 0; height:7px; background:#45566a; }
+    .ground-top { inset:0 0 auto; }
+    .dimension { color:#3c5263; }
+    .dimension b { position:absolute; font:600 12px Consolas,"Cascadia Mono",monospace; }
+    .dimension-width { top:calc(50% - 21px); left:36%; width:28%; border-top:1px solid currentColor; }
+    .microstrip .dimension-width { top:calc(var(--substrate-top) - 25px); }
+    .dimension-width::before, .dimension-width::after { content:""; position:absolute; top:-4px; height:7px; border-left:1px solid currentColor; }
+    .dimension-width::before { left:0; }
+    .dimension-width::after { right:0; }
+    .dimension-width b { left:50%; bottom:3px; transform:translateX(-50%); }
+    .dimension-height { top:calc(50% + 4px); right:22%; bottom:7px; border-left:1px solid currentColor; }
+    .microstrip .dimension-height { top:var(--substrate-top); }
+    .stripline .dimension-height-upper { top:7px; bottom:calc(50% + 4px); }
+    .dimension-height::before, .dimension-height::after { content:""; position:absolute; left:-4px; width:7px; border-top:1px solid currentColor; }
+    .dimension-height::before { top:0; }
+    .dimension-height::after { bottom:0; }
+    .dimension-height b { top:50%; left:6px; transform:translateY(-50%); }
+    .microstrip .dimension-mask { top:calc(var(--substrate-top) - var(--trace-thickness) - var(--mask-thickness)); left:calc(64% + 14px); right:auto; bottom:auto; height:var(--mask-thickness); }
+    .dimension-mask::before, .dimension-mask::after { left:-16px; width:20px; }
+    .delay-reading { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:4px 12px; margin-top:10px; }
+    .delay-reading span { color:var(--muted); font-size:13px; }
+    .delay-reading output { overflow-wrap:anywhere; font:700 20px Consolas,"Cascadia Mono",monospace; }
+    .diagram-legend { display:flex; flex-wrap:wrap; gap:6px 16px; max-width:440px; margin:15px auto 0; color:var(--muted); font-size:13px; }
+    .diagram-legend span { display:inline-flex; align-items:center; gap:6px; }
+    .diagram-legend i { width:12px; height:7px; background:#b66929; }
+    .diagram-legend .legend-ground { background:#45566a; }
+    .diagram-legend .legend-mask { background:#70b68a; }
+    .formula-details { overflow-wrap:anywhere; }
+    .formula-details summary { width:fit-content; color:var(--ink); font-weight:600; cursor:pointer; }
+    .formula-details p { margin:8px 0 0; }
+    @media (max-width:520px) { main { padding:28px 0; } .input-row, .results { grid-template-columns:1fr; } h1 { font-size:24px; } }
+    @media (max-width:480px) { .delay-inputs { grid-template-columns:minmax(0,1fr); gap:14px; } .microstrip-geometry { margin-top:14px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="top"><a class="back" href="../index.html">← 工具首页</a><h1>长度换算与传输线时延</h1></div>
+    <section class="panel" aria-labelledby="length-title">
+      <h2 id="length-title">长度单位换算</h2>
+      <div class="input-row">
+        <input id="value" type="number" value="1" step="any" aria-label="长度数值">
+        <select id="unit" aria-label="长度单位">
+          <option value="cm">cm</option>
+          <option value="mm">mm</option>
+          <option value="um">um</option>
+          <option value="mil">mil</option>
+          <option value="inch">inch</option>
+        </select>
+      </div>
+      <div class="results">
+        <div class="result"><span>cm</span><strong id="cm">--</strong></div>
+        <div class="result"><span>mm</span><strong id="mm">--</strong></div>
+        <div class="result"><span>um</span><strong id="um">--</strong></div>
+        <div class="result"><span>mil</span><strong id="mil">--</strong></div>
+        <div class="result"><span>inch</span><strong id="inch">--</strong></div>
+      </div>
+      <p class="note">换算关系：1 inch = 25.4 mm，1 mm = 1000 um，1 mil = 0.001 inch。</p>
+    </section>
+    <section id="delay-panel" class="panel delay-panel" data-structure="microstrip" aria-labelledby="delay-title">
+      <h2 id="delay-title">传输线时延</h2>
+      <fieldset id="structure-picker" class="structure-picker">
+        <legend>传输线结构</legend>
+        <div class="structure-options">
+          <label class="structure-option"><input type="radio" name="line-structure" value="microstrip" checked><span>微带线</span></label>
+          <label class="structure-option"><input type="radio" name="line-structure" value="stripline"><span>带状线</span></label>
+        </div>
+      </fieldset>
+      <div class="delay-inputs">
+        <div class="field">
+          <label for="dielectric-constant">基材相对介电常数 ε<sub>r</sub></label>
+          <input id="dielectric-constant" type="number" min="1" step="any" value="4.2" aria-describedby="delay-error">
+        </div>
+        <div class="field">
+          <label for="trace-distance">走线长度</label>
+          <div class="distance-input">
+            <input id="trace-distance" type="number" min="0" step="any" value="100" aria-describedby="delay-error">
+            <select id="distance-unit" aria-label="走线长度单位">
+              <option value="mm">mm</option>
+              <option value="um">um</option>
+              <option value="cm">cm</option>
+              <option value="mil">mil</option>
+              <option value="inch">inch</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="delay-inputs microstrip-geometry" data-structure-only="microstrip">
+        <div class="field">
+          <label for="trace-width">线宽 W</label>
+          <div class="distance-input">
+            <input id="trace-width" type="number" min="0" step="any" value="0.2" aria-describedby="delay-error">
+            <select id="width-unit" aria-label="线宽单位">
+              <option value="mm">mm</option>
+              <option value="um">um</option>
+              <option value="mil">mil</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="dielectric-height">介质厚度 H</label>
+          <div class="distance-input">
+            <input id="dielectric-height" type="number" min="0" step="any" value="0.1" aria-describedby="delay-error">
+            <select id="height-unit" aria-label="介质厚度单位">
+              <option value="mm">mm</option>
+              <option value="um">um</option>
+              <option value="mil">mil</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <fieldset id="mask-settings" class="mask-settings" data-structure-only="microstrip">
+        <legend><label class="mask-toggle"><input id="mask-enabled" type="checkbox" checked>微带线覆盖阻焊层</label></legend>
+        <div class="delay-inputs">
+          <div class="field">
+            <label for="mask-permittivity">阻焊相对介电常数 ε<sub>sm</sub></label>
+            <input id="mask-permittivity" type="number" min="1" step="any" value="3.3" aria-describedby="delay-error">
+          </div>
+          <div class="field">
+            <label for="mask-thickness">阻焊厚度 T</label>
+            <div class="distance-input">
+              <input id="mask-thickness" type="number" min="0" step="any" value="20" aria-describedby="delay-error">
+              <select id="mask-unit" aria-label="阻焊厚度单位">
+                <option value="um">um</option>
+                <option value="mm">mm</option>
+                <option value="mil">mil</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </fieldset>
+      <p id="delay-error" class="delay-error" role="status"></p>
+      <div class="delay-models">
+        <div data-structure-only="microstrip">
+          <div id="microstrip-diagram" class="cross-section microstrip has-mask" role="img" aria-label="微带线截面。信号走线宽度为 W，走线到参考地的介质厚度为 H，铜走线上方的阻焊层厚度为 T。">
+            <span class="air">空气</span>
+            <span class="dielectric">PCB 介质</span>
+            <span class="mask-layer mask-surface"></span>
+            <span class="mask-layer mask-cover"></span>
+            <span class="trace"></span>
+            <span class="ground"></span>
+            <span class="dimension dimension-width"><b>W</b></span>
+            <span class="dimension dimension-height"><b>H</b></span>
+            <span class="mask-layer dimension dimension-height dimension-mask"><b>T</b></span>
+          </div>
+          <div class="delay-reading">
+            <span>单程时延（估算）</span>
+            <output id="microstrip-delay" for="dielectric-constant trace-distance distance-unit trace-width width-unit dielectric-height height-unit mask-enabled mask-permittivity mask-thickness mask-unit" aria-label="微带线单程时延">--</output>
+          </div>
+        </div>
+        <div data-structure-only="stripline">
+          <div class="cross-section stripline" role="img" aria-label="带状线截面。线宽为 W 的信号走线埋在 PCB 介质内部，距上方参考地平面的介质厚度为 H1，距下方参考地平面的介质厚度为 H2。">
+            <span class="dielectric">PCB 介质</span>
+            <span class="trace"></span>
+            <span class="ground ground-top"></span>
+            <span class="ground"></span>
+            <span class="dimension dimension-width"><b>W</b></span>
+            <span class="dimension dimension-height dimension-height-upper"><b>H1</b></span>
+            <span class="dimension dimension-height"><b>H2</b></span>
+          </div>
+          <div class="delay-reading">
+            <span>单程时延</span>
+            <output id="stripline-delay" for="dielectric-constant trace-distance distance-unit" aria-label="带状线单程时延">--</output>
+          </div>
+        </div>
+      </div>
+      <div class="diagram-legend"><span><i aria-hidden="true"></i>信号走线</span><span><i class="legend-ground" aria-hidden="true"></i>参考地平面</span><span data-structure-only="microstrip"><i class="legend-mask" aria-hidden="true"></i>阻焊层</span></div>
+      <details class="note formula-details" data-structure-only="microstrip">
+        <summary>微带线计算公式</summary>
+        <p>单程时延 t = L√ε<sub>eff</sub> / c，其中 L 为走线长度，c 为真空光速。</p>
+        <p>裸微带线采用 Hammerstad–Jensen 模型，设 u = W/H。</p>
+        <p>ε<sub>bare</sub> = (ε<sub>r</sub> + 1)/2 + [(ε<sub>r</sub> − 1)/2] × (1 + 10/u)<sup>−ab</sup></p>
+        <p>a = 1 + ln[(u<sup>4</sup> + (u/52)<sup>2</sup>)/(u<sup>4</sup> + 0.432)]/49 + ln[1 + (u/18.1)<sup>3</sup>]/18.7</p>
+        <p>b = 0.564 × [(ε<sub>r</sub> − 0.9)/(ε<sub>r</sub> + 3)]<sup>0.053</sup></p>
+        <p>覆盖阻焊时，ε<sub>eff</sub> = min(max(ε<sub>r</sub>, ε<sub>sm</sub>), ε<sub>bare</sub> × C<sub>coated</sub>/C<sub>bare</sub>)。电容比由平面覆盖层的准静态谱域积分近似得到，取决于 W/H、T/W 和两种材料的介电常数。裸线或 T = 0 时，ε<sub>eff</sub> = ε<sub>bare</sub>。</p>
+        <p>模型忽略铜厚和频率色散。W/H 超出 0.01 至 100 时，系数 a 使用较近的区间端点估算。</p>
+      </details>
+      <p class="note" data-structure-only="stripline">计算公式 t = L√ε<sub>eff</sub> / c，其中 L 为走线长度，c 为真空光速。带状线按均匀介质中的 TEM 传播计算，ε<sub>eff</sub> = ε<sub>r</sub>，时延与 W、H1、H2 无关。</p>
+    </section>
+  </main>
+  <script src="../transmission-line.js"></script>
+  <script>
+    const value = document.getElementById("value");
+    const unit = document.getElementById("unit");
+    const unitToMm = { cm: 10, mm: 1, mil: 0.0254, inch: 25.4, um: 0.001 };
+    const conversionOutputs = Object.entries(unitToMm).map(([lengthUnit, millimetersPerUnit]) => ({
+      element: document.getElementById(lengthUnit),
+      millimetersPerUnit
+    }));
+    function format(number) { return Number.isFinite(number) ? Number(number.toPrecision(8)).toString() : "--"; }
+    function update() {
+      const millimeters = Number(value.value) * unitToMm[unit.value];
+      for (const { element, millimetersPerUnit } of conversionOutputs) {
+        element.textContent = format(millimeters / millimetersPerUnit);
+      }
+    }
+    value.addEventListener("input", update);
+    unit.addEventListener("change", update);
+    update();
+
+    const delayPanel = document.getElementById("delay-panel");
+    const structurePicker = document.getElementById("structure-picker");
+    const dielectricConstant = document.getElementById("dielectric-constant");
+    const traceDistance = document.getElementById("trace-distance");
+    const distanceUnit = document.getElementById("distance-unit");
+    const traceWidth = document.getElementById("trace-width");
+    const widthUnit = document.getElementById("width-unit");
+    const dielectricHeight = document.getElementById("dielectric-height");
+    const heightUnit = document.getElementById("height-unit");
+    const maskSettings = document.getElementById("mask-settings");
+    const maskEnabled = document.getElementById("mask-enabled");
+    const maskPermittivity = document.getElementById("mask-permittivity");
+    const maskThickness = document.getElementById("mask-thickness");
+    const maskUnit = document.getElementById("mask-unit");
+    const microstripDiagram = document.getElementById("microstrip-diagram");
+    const microstripDelay = document.getElementById("microstrip-delay");
+    const striplineDelay = document.getElementById("stripline-delay");
+    const delayError = document.getElementById("delay-error");
+    const lightSpeedMmPerNs = 299.792458;
+
+    function updateDelay() {
+      const structure = structurePicker.querySelector(":checked").value;
+      delayPanel.dataset.structure = structure;
+      const relativePermittivity = dielectricConstant.valueAsNumber;
+      const distance = traceDistance.valueAsNumber;
+      const validPermittivity = Number.isFinite(relativePermittivity) && relativePermittivity >= 1;
+      const validDistance = Number.isFinite(distance) && distance >= 0;
+      dielectricConstant.setAttribute("aria-invalid", String(!validPermittivity));
+      traceDistance.setAttribute("aria-invalid", String(!validDistance));
+
+      const sharedError = validPermittivity && validDistance ? "" : "请输入大于或等于 1 的相对介电常数和大于或等于 0 的走线长度。";
+      const vacuumDelay = distance * (unitToMm[distanceUnit.value] / lightSpeedMmPerNs);
+      if (structure === "stripline") {
+        const delay = sharedError ? "--" : format(vacuumDelay * Math.sqrt(relativePermittivity));
+        striplineDelay.textContent = delay === "--" ? "--" : `${delay} ns`;
+        delayError.textContent = sharedError || (delay === "--" ? "时延超出可计算范围。" : "");
+        return;
+      }
+
+      const width = traceWidth.valueAsNumber;
+      const height = dielectricHeight.valueAsNumber;
+      const coatingEnabled = maskEnabled.checked;
+      const coatingPermittivity = maskPermittivity.valueAsNumber;
+      const coatingThickness = maskThickness.valueAsNumber;
+      const validCoatingPermittivity = !coatingEnabled || (Number.isFinite(coatingPermittivity) && coatingPermittivity >= 1);
+      const validCoatingThickness = !coatingEnabled || (Number.isFinite(coatingThickness) && coatingThickness >= 0);
+      const showCoating = coatingEnabled && coatingThickness > 0;
+      maskSettings.disabled = !coatingEnabled;
+      maskPermittivity.setAttribute("aria-invalid", String(!validCoatingPermittivity));
+      maskThickness.setAttribute("aria-invalid", String(!validCoatingThickness));
+      microstripDiagram.classList.toggle("has-mask", showCoating);
+      microstripDiagram.setAttribute("aria-label", showCoating
+        ? "微带线截面。信号走线宽度为 W，走线到参考地的介质厚度为 H，铜走线上方的阻焊层厚度为 T。"
+        : "微带线截面。信号走线宽度为 W，走线到参考地的介质厚度为 H，表面为空气。");
+      const validWidth = Number.isFinite(width) && width > 0;
+      const validHeight = Number.isFinite(height) && height > 0;
+      traceWidth.setAttribute("aria-invalid", String(!validWidth));
+      dielectricHeight.setAttribute("aria-invalid", String(!validHeight));
+
+      if (sharedError) {
+        microstripDelay.textContent = "--";
+        delayError.textContent = sharedError;
+        return;
+      }
+
+      if (!validWidth || !validHeight) {
+        microstripDelay.textContent = "--";
+        delayError.textContent = "线宽 W 和介质厚度 H 必须大于 0。";
+        return;
+      }
+      if (!validCoatingPermittivity || !validCoatingThickness) {
+        microstripDelay.textContent = "--";
+        delayError.textContent = "阻焊相对介电常数必须大于或等于 1，厚度必须大于或等于 0。";
+        return;
+      }
+
+      const widthToHeight = (width / height) * (unitToMm[widthUnit.value] / unitToMm[heightUnit.value]);
+      let microstripPermittivity = bareMicrostripPermittivity(widthToHeight, relativePermittivity);
+      if (coatingEnabled && coatingThickness > 0 && coatingPermittivity > 1) {
+        const maskToWidth = (coatingThickness / width) * (unitToMm[maskUnit.value] / unitToMm[widthUnit.value]);
+        microstripPermittivity = coatedMicrostripPermittivity(
+          microstripPermittivity, widthToHeight, maskToWidth, relativePermittivity, coatingPermittivity
+        );
+      }
+      const microstripNs = format(vacuumDelay * Math.sqrt(microstripPermittivity));
+      microstripDelay.textContent = microstripNs === "--" ? "--" : `${microstripNs} ns`;
+      delayError.textContent = microstripNs === "--" ? "时延超出可计算范围。" : "";
+    }
+
+    structurePicker.addEventListener("change", updateDelay);
+    dielectricConstant.addEventListener("input", updateDelay);
+    traceDistance.addEventListener("input", updateDelay);
+    distanceUnit.addEventListener("change", updateDelay);
+    traceWidth.addEventListener("input", updateDelay);
+    widthUnit.addEventListener("change", updateDelay);
+    dielectricHeight.addEventListener("input", updateDelay);
+    heightUnit.addEventListener("change", updateDelay);
+    maskEnabled.addEventListener("change", updateDelay);
+    maskPermittivity.addEventListener("input", updateDelay);
+    maskThickness.addEventListener("input", updateDelay);
+    maskUnit.addEventListener("change", updateDelay);
+    updateDelay();
+  </script>
+</body>
+</html>

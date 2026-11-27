@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PCB 阻抗计算工具</title>
+  <link rel="stylesheet" href="calculator.css">
+  <style>
+    :root { --ink:#17212b; --muted:#62707f; --line:#d8dee6; --blue:#0877c9; --surface:#f6f8fb; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:var(--surface); font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif; }
+    main { width:min(760px,calc(100% - 32px)); margin:0 auto; padding:48px 0; }
+    header { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; margin-bottom:24px; }
+    header a { color:var(--blue); text-decoration:none; font-size:14px; }
+    h1 { margin:0; font-size:28px; }
+    .panel { padding:clamp(14px,4vw,24px); border:1px solid var(--line); border-radius:8px; background:#fff; }
+    @media (max-width:520px) { main { padding:28px 0; } h1 { font-size:23px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header><a href="../index.html">← 工具首页</a><h1>PCB 阻抗计算工具</h1></header>
+    <section class="panel" aria-label="阻抗计算" data-impedance-calculator></section>
+    <noscript>此工具需要启用 JavaScript。</noscript>
+  </main>
+  <script src="../transmission-line.js"></script>
+  <script src="calculator.js"></script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+.impedance-layout { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:24px; }
+.impedance-layout [hidden] { display:none; }
+.impedance-inputs, .impedance-preview { display:grid; align-content:start; gap:14px; min-width:0; }
+.impedance-structure { min-width:0; margin:0; padding:0; border:0; }
+.impedance-structure legend, .impedance-field label { padding:0; font-size:14px; font-weight:600; }
+.impedance-structure legend { margin-bottom:6px; }
+.impedance-modes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); padding:3px; border:1px solid var(--line); border-radius:6px; background:var(--surface); }
+.impedance-modes label { position:relative; cursor:pointer; }
+.impedance-modes input { position:absolute; width:1px; height:1px; margin:0; opacity:0; }
+.impedance-modes span { display:grid; min-height:36px; place-items:center; padding:4px 6px; border:1px solid transparent; border-radius:4px; text-align:center; font-size:14px; font-weight:600; }
+.impedance-modes input:checked + span { border-color:var(--line); color:#075f9e; background:#fff; }
+.impedance-modes input:focus-visible + span { outline:2px solid var(--blue); outline-offset:-2px; }
+.impedance-field { display:grid; gap:6px; }
+.impedance-settings { display:grid; gap:14px; }
+.impedance-toggle { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:600; }
+.impedance-toggle input { width:16px; height:16px; margin:0; accent-color:var(--blue); }
+.impedance-solve { min-height:40px; padding:8px 14px; border:1px solid #066ba8; border-radius:4px; color:#fff; background:#066ba8; font:inherit; font-weight:600; cursor:pointer; }
+.impedance-solve:hover { background:#075f94; }
+.impedance-solve:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+.impedance-dimension-input { display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:8px; }
+.impedance-field input, .impedance-field select { width:100%; min-width:0; height:40px; padding:0 10px; border:1px solid #bac5d1; border-radius:4px; color:var(--ink); background:#fff; font:inherit; }
+.impedance-field :is(input, select):focus { border-color:var(--blue); outline:2px solid rgb(8 119 201 / 30%); }
+.impedance-field input[aria-invalid="true"] { border-color:#a62c22; }
+.impedance-field input[readonly] { background:var(--surface); }
+.impedance-reading { display:grid; gap:6px; padding:12px 14px; border-left:3px solid var(--blue); background:var(--surface); }
+.impedance-reading label { color:var(--muted); font-size:13px; }
+.impedance-reading output { font:700 24px Consolas,"Cascadia Mono",monospace; overflow-wrap:anywhere; }
+.impedance-inverse-reading { display:grid; gap:6px; padding-bottom:10px; border-bottom:1px solid var(--line); }
+.impedance-inverse-reading output { font-size:20px; }
+.impedance-error, .impedance-note { margin:0; font-size:13px; line-height:1.6; }
+.impedance-error { color:#a62c22; }
+.impedance-error:empty { display:none; }
+.impedance-note { color:var(--muted); }
+.impedance-section { --trace-left:34%; --trace-width:32%; position:relative; height:126px; overflow:hidden; border:1px solid var(--line); border-radius:5px; color:#3c5263; background:var(--surface); font-size:13px; }
+.impedance-differential .impedance-section { --trace-left:23%; --trace-width:21%; --pair-gap:12%; }
+.impedance-section > span { position:absolute; }
+.impedance-air { top:8px; left:12px; }
+.impedance-substrate { inset:0; display:grid; place-items:end start; padding:0 0 14px 12px; background:#e4f2ef; }
+.impedance-microstrip { --substrate-top:46%; --copper-thickness:8px; --mask-thickness:9px; }
+.impedance-microstrip .impedance-substrate { top:var(--substrate-top); }
+.impedance-mask-surface, .impedance-mask-cover { background:#70b68a; }
+.impedance-mask-surface { top:calc(var(--substrate-top) - var(--mask-thickness)); left:0; right:0; height:var(--mask-thickness); }
+.impedance-mask-cover { top:calc(var(--substrate-top) - var(--copper-thickness) - var(--mask-thickness)); left:calc(var(--trace-left) - 4px); width:calc(var(--trace-width) + 8px); height:calc(var(--copper-thickness) + var(--mask-thickness)); border-radius:3px 3px 0 0; }
+.impedance-trace { top:calc(50% - 4px); left:var(--trace-left); width:var(--trace-width); height:8px; background:#b66929; }
+.impedance-trace.impedance-second-trace { left:calc(var(--trace-left) + var(--trace-width) + var(--pair-gap)); }
+.impedance-mask-cover.impedance-second-trace { left:calc(var(--trace-left) + var(--trace-width) + var(--pair-gap) - 4px); }
+.impedance-microstrip .impedance-trace { top:calc(var(--substrate-top) - var(--copper-thickness)); height:var(--copper-thickness); }
+.impedance-stripline { --trace-position:clamp(32%, var(--trace-position-input, 37.5%), 78%); }
+.impedance-stripline .impedance-trace { top:calc(var(--trace-position) - 4px); }
+.impedance-ground { inset:auto 0 0; height:7px; background:#45566a; }
+.impedance-ground-top { inset:0 0 auto; }
+.impedance-marker b { position:absolute; font:600 12px Consolas,"Cascadia Mono",monospace; }
+.impedance-w, .impedance-gap { border-top:1px solid currentColor; }
+.impedance-w { left:var(--trace-left); width:var(--trace-width); }
+.impedance-gap { left:calc(var(--trace-left) + var(--trace-width)); width:var(--pair-gap); }
+.impedance-microstrip :is(.impedance-w, .impedance-gap) { top:calc(var(--substrate-top) - 23px); }
+.impedance-stripline :is(.impedance-w, .impedance-gap) { top:calc(var(--trace-position) - 16px); }
+:is(.impedance-w, .impedance-gap)::before, :is(.impedance-w, .impedance-gap)::after { content:""; position:absolute; top:-3px; height:6px; border-left:1px solid currentColor; }
+:is(.impedance-w, .impedance-gap)::before { left:0; }
+:is(.impedance-w, .impedance-gap)::after { right:0; }
+:is(.impedance-w, .impedance-gap) b { left:50%; bottom:3px; transform:translateX(-50%); }
+.impedance-h, .impedance-plane-gap, .impedance-t, .impedance-s { border-left:1px solid currentColor; }
+.impedance-h, .impedance-plane-gap { right:17%; }
+.impedance-h, .impedance-h2 { bottom:7px; }
+.impedance-h { top:var(--substrate-top); }
+.impedance-h1 { top:7px; bottom:calc(100% - var(--trace-position) + 4px); }
+.impedance-h2 { top:calc(var(--trace-position) + 4px); }
+.impedance-t { top:calc(var(--substrate-top) - var(--copper-thickness)); right:27%; height:var(--copper-thickness); }
+.impedance-s { top:calc(var(--substrate-top) - var(--copper-thickness) - var(--mask-thickness)); left:24%; width:10%; height:var(--mask-thickness); }
+.impedance-differential .impedance-s { left:14%; width:9%; }
+.impedance-differential .impedance-t { right:17%; }
+.impedance-differential :is(.impedance-h, .impedance-plane-gap) { right:10%; }
+.impedance-section :is(.impedance-h, .impedance-plane-gap, .impedance-t, .impedance-s)::before,
+.impedance-section :is(.impedance-h, .impedance-plane-gap, .impedance-t, .impedance-s)::after { content:""; position:absolute; left:-3px; width:6px; border-top:1px solid currentColor; }
+.impedance-section :is(.impedance-h, .impedance-plane-gap, .impedance-t, .impedance-s)::before { top:0; }
+.impedance-section :is(.impedance-h, .impedance-plane-gap, .impedance-t, .impedance-s)::after { bottom:0; }
+.impedance-section :is(.impedance-h, .impedance-plane-gap, .impedance-t, .impedance-s) b { top:50%; transform:translateY(-50%); }
+.impedance-section :is(.impedance-h, .impedance-plane-gap, .impedance-t) b { left:5px; }
+.impedance-section .impedance-s::before, .impedance-section .impedance-s::after { width:calc(100% + 3px); }
+.impedance-s b { right:calc(100% + 5px); }
+.impedance-legend { display:flex; flex-wrap:wrap; gap:6px 14px; color:var(--muted); font-size:13px; }
+.impedance-legend span { display:inline-flex; align-items:center; gap:6px; }
+.impedance-legend i { width:12px; height:7px; }
+.impedance-trace-key { background:#b66929; }
+.impedance-ground-key { background:#45566a; }
+.impedance-mask-key { background:#70b68a; }
+@media (max-width:560px) { .impedance-layout { grid-template-columns:minmax(0,1fr); gap:18px; } }
